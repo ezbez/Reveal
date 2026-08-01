@@ -84,7 +84,7 @@
     position:relative;
     width: min(90vw, 390px);
     height: min(90vw, 390px);
-    margin-top: 34px;
+    margin-top: 49px;
     flex-shrink: 0;
   }
   canvas{
@@ -131,6 +131,7 @@
 
   .readout-wrap{
     position:relative;
+    top: -3px;
     width:100%;
     text-align:center;
   }
@@ -151,7 +152,7 @@
     gap: 34px;
     width:100%;
     flex-shrink:0;
-    margin-top: 15px;
+    margin-top: 20px;
   }
   .preset-btn{
     display:flex;
@@ -556,6 +557,8 @@
       const min = Number(btn.dataset.min);
       setMinutes(min);
       highlightTime(min);
+      stopMusic();
+      setPlayIcon('play');
     });
   });
 
@@ -574,7 +577,17 @@
   }
 
   // ---- picture picker ----
-  pickImageBtn.addEventListener('click', ()=> imageInput.click());
+  pickImageBtn.addEventListener('click', ()=>{
+    if(pickImageBtn.classList.contains('set')){
+      img = null;
+      imageLoadFailed = false;
+      contentMode = revealEmoji ? 'emoji' : 'none';
+      pickImageBtn.classList.remove('set','error');
+      draw();
+    } else {
+      imageInput.click();
+    }
+  });
   imageInput.addEventListener('change', (e)=>{
     const file = e.target.files[0];
     if(!file) return;
@@ -616,7 +629,15 @@
   });
 
   pickEmojiBtn.addEventListener('click', ()=>{
-    emojiGrid.classList.toggle('open');
+    if(pickEmojiBtn.classList.contains('set')){
+      revealEmoji = null;
+      if(contentMode === 'emoji') contentMode = img ? 'image' : 'none';
+      pickEmojiBtn.classList.remove('set');
+      emojiGrid.classList.remove('open');
+      draw();
+    } else {
+      emojiGrid.classList.toggle('open');
+    }
   });
 
   function selectEmoji(em){
@@ -633,7 +654,15 @@
   }
 
 
-  pickMusicBtn.addEventListener('click', ()=> audioInput.click());
+  pickMusicBtn.addEventListener('click', ()=>{
+    if(pickMusicBtn.classList.contains('set')){
+      stopMusic();
+      musicBuffer = null;
+      pickMusicBtn.classList.remove('set','error');
+    } else {
+      audioInput.click();
+    }
+  });
   audioInput.addEventListener('change', (e)=>{
     const file = e.target.files[0];
     if(!file) return;
@@ -905,6 +934,7 @@
     running = false;
     clearInterval(interval);
     setPlayIcon('play');
+    [...timeRow.children].forEach(b=> b.disabled = false);
     pauseMusic();
   }
 
