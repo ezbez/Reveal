@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Reveal</title>
+<title>Reveal Timer</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Reveal Timer">
@@ -1032,8 +1032,13 @@
   }
 
   // ---- init ----
+  // Anchor once the custom font has actually finished loading - measuring too
+  // early can use fallback-font metrics and lock in the wrong position.
   setMinutes(1);
   highlightTime(1);
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(()=>{ anchorReadout(); });
+  }
 })();
 </script>
 </body>
